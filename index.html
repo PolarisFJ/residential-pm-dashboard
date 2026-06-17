@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<!-- Demo dashboard generated from anonymised project data. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Residential Project Dashboard — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-page:       #07111f;
+  --bg-sidebar:    #0f1b2d;
+  --bg-main:       #0b1624;
+  --bg-card:       #0f1b2d;
+  --bg-card-hover: #152035;
+  --border:        #1e2d42;
+  --border-hi:     #2a3d56;
+  --accent:        #f97316;
+  --text-pri:      #e8edf5;
+  --text-sec:      #64748b;
+  --green:         #10b981;
+  --red:           #ef4444;
+  --amber:         #f59e0b;
+  --blue:          #3b82f6;
+  --blue-l:        #60a5fa;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:var(--bg-page);
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;
+  font-size:13px;color:var(--text-pri);
+  display:flex;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ════════════════════════════════
+   STATIC HEADER (demo)
+   ════════════════════════════════ */
+.shell-header-demo {
+  height:108px;min-height:108px;max-height:108px;flex-shrink:0;
+  background:var(--bg-sidebar);border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 20px;overflow:hidden;
+}
+.hdr-address {
+  font-size:0.95rem;font-weight:700;color:var(--text-pri);margin-bottom:6px;
+}
+.hdr-meta {
+  display:flex;gap:18px;flex-wrap:wrap;
+}
+.hdr-meta-item {
+  display:flex;flex-direction:column;
+}
+.hdr-meta-label {
+  font-size:0.52rem;font-weight:600;color:var(--text-sec);
+  text-transform:uppercase;letter-spacing:0.07em;margin-bottom:2px;
+}
+.hdr-meta-val {
+  font-size:0.65rem;font-weight:700;color:var(--text-pri);
+}
+.hdr-meta-val.accent{color:var(--accent);}
+.hdr-right {
+  margin-left:auto;display:flex;align-items:center;gap:10px;
+}
+.hdr-alert {
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
+  border-radius:10px;min-width:160px;
+}
+.hdr-alert-icon {
+  font-size:1.1rem;flex-shrink:0;
+}
+.hdr-alert-title {font-size:0.85rem;font-weight:700;color:var(--accent);line-height:1.2;}
+.hdr-alert-sub {font-size:0.65rem;color:var(--text-sec);margin-top:2px;}
+
+/* ════════════════════════════════
+   MAIN AREA
+   ════════════════════════════════ */
+.main{
+  margin-left:0;width:100vw;height:100vh;overflow:hidden;
+  background:var(--bg-main);display:flex;flex-direction:column;flex:1;min-width:0;
+}
+.main::-webkit-scrollbar{width:5px;}
+.main::-webkit-scrollbar-track{background:transparent;}
+.main::-webkit-scrollbar-thumb{background:#1e2d42;border-radius:3px;}
+.page-toolbar{flex-shrink:0;}
+.page-content{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ════════════════════════════════
+   KPI SUMMARY BAR
+   ════════════════════════════════ */
+.summary-bar{
+  display:flex;gap:10px;padding:12px 22px 6px;flex-shrink:0;
+  position:relative;
+}
+.summary-gst-note{
+  position:absolute;top:7px;right:22px;
+  font-size:0.62rem;font-weight:600;color:var(--amber);
+  display:flex;align-items:center;gap:5px;
+}
+.summary-gst-note::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--accent);display:inline-block;flex-shrink:0;
+}
+.s-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
+  padding:0 16px;flex:1;display:flex;align-items:center;gap:13px;
+  height:82px;min-width:0;transition:background 0.12s;
+}
+.s-card:hover{background:var(--bg-card-hover);}
+.cp-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.cp-lbl{font-size:0.67rem;color:var(--text-sec);}
+.cp-pct{font-size:0.78rem;font-weight:700;}
+.cp-track{height:4px;background:var(--bg-main);border-radius:2px;overflow:hidden;margin-bottom:10px;}
+.cp-fill{height:100%;border-radius:2px;}
+.s-icon{
+  width:32px;height:32px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;background:transparent;
+}
+.s-icon svg{width:22px;height:22px;}
+.s-icon.blue svg{stroke:#60a5fa;}
+.s-icon.green svg{stroke:#10b981;}
+.s-icon.red svg{stroke:#ef4444;}
+.s-icon.amber svg{stroke:#f59e0b;}
+.s-icon.orange svg{stroke:#f97316;}
+.s-body .cv{
+  font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums;
+  line-height:1;letter-spacing:-0.3px;
+}
+.s-body .cv.green{color:var(--green);}
+.s-body .cv.blue{color:var(--blue-l);}
+.s-body .cv.red{color:var(--red);}
+.s-body .cv.amber{color:var(--amber);}
+.s-body .cv.orange{color:var(--accent);}
+.s-body .cl{font-size:0.68rem;color:var(--text-sec);margin-top:4px;font-weight:500;}
+.s-body .cs{font-size:0.62rem;color:var(--text-sec);margin-top:2px;}
+
+/* ════════════════════════════════
+   DASHBOARD BODY GRID
+   ════════════════════════════════ */
+.dash-body{
+  display:grid;grid-template-columns:265px 1fr;column-gap:14px;
+  padding:6px 22px 30px;flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;
+}
+.dash-body::-webkit-scrollbar{width:5px;}
+.dash-body::-webkit-scrollbar-track{background:transparent;}
+.dash-body::-webkit-scrollbar-thumb{background:#1e2d42;border-radius:3px;}
+
+/* ── left col ── */
+.left-col{display:flex;flex-direction:column;justify-content:space-between;}
+.widget{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+}
+.widget-title{
+  font-size:0.65rem;font-weight:700;color:var(--text-pri);
+  text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px;
+}
+.chart-wrap{position:relative;width:128px;height:128px;margin:0 auto 12px;}
+.chart-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;
+}
+.cc-pct{font-size:1.4rem;font-weight:700;color:var(--accent);line-height:1;}
+.cc-sub{font-size:0.6rem;color:var(--text-sec);margin-top:3px;}
+.chart-legend{
+  display:flex;justify-content:space-around;
+  border-top:1px solid var(--border);padding-top:10px;
+}
+.leg-item{text-align:center;}
+.leg-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-right:3px;vertical-align:middle;
+}
+.leg-val{font-size:0.8rem;font-weight:700;color:var(--text-pri);}
+.leg-lbl{
+  font-size:0.58rem;color:var(--text-sec);text-transform:uppercase;
+  letter-spacing:0.05em;margin-top:2px;
+}
+.proj-date-range{font-size:0.65rem;color:#60a5fa;text-align:left;margin-bottom:4px;}
+
+/* construction progress */
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.prog-label{font-size:0.72rem;color:var(--text-sec);font-weight:500;}
+.prog-pct{font-size:0.85rem;font-weight:700;color:var(--accent);}
+.prog-track{
+  background:rgba(30,45,66,0.8);border-radius:5px;height:7px;margin-bottom:12px;
+  overflow:hidden;
+}
+.prog-fill{height:7px;border-radius:5px;background:var(--accent);}
+.prog-fill.blue{background:var(--blue);}
+.stage-info{border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+.stage-info-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.si-label{font-size:0.65rem;color:var(--text-sec);}
+.si-val{font-size:0.65rem;color:var(--text-pri);font-weight:600;}
+.si-val.amber{color:var(--amber);}
+.amber-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--amber);margin-left:5px;vertical-align:middle;
+}
+
+/* ── right col ── */
+.right-col{display:flex;flex-direction:column;gap:12px;}
+
+/* ════════════════════════════════
+   GANTT
+   ════════════════════════════════ */
+.gantt-card{
+  position:relative;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.gantt-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  background:#0a1628;
+}
+.gantt-top-title{
+  font-size:0.65rem;font-weight:700;color:var(--text-sec);
+  letter-spacing:0.04em;
+}
+.gantt-pva{
+  text-align:right;font-size:0.62rem;padding:4px 14px 5px;
+  color:#96aed0;letter-spacing:0.02em;
+  border-bottom:1px solid var(--border);
+}
+.gantt-top-title span{font-weight:400;color:var(--text-sec);font-size:0.9em;}
+.gantt-leg{display:flex;gap:14px;align-items:center;}
+.gantt-leg-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.6rem;color:var(--text-sec);
+}
+.gl-planned{width:20px;height:6px;background:var(--blue);border-radius:3px;opacity:0.4;}
+.gl-actual{width:20px;height:10px;background:var(--blue);border-radius:3px;}
+.gl-risk{width:20px;height:10px;border:2px dashed var(--red);border-radius:3px;}
+.gantt-today-header{
+  display:flex;height:46px;overflow:visible;
+}
+.gantt-today-spacer{flex-shrink:0;width:178px;}
+.gantt-today-track{flex:1;position:relative;overflow:visible;}
+.g-today-lbl{
+  position:absolute;top:-9px;transform:translateX(-50%);
+  font-size:0.58rem;font-weight:700;color:var(--accent);
+  text-align:center;white-space:nowrap;line-height:1.5;
+  padding-bottom:0;
+  pointer-events:none;
+}
+.g-today-lbl::after{
+  content:'▼';
+  position:absolute;bottom:-12px;left:49.3%;transform:translateX(-50%);
+  color:var(--accent);font-size:1.13em;line-height:1;
+  pointer-events:none;
+}
+.gantt-today-overlay{
+  position:absolute;
+  top:54px;bottom:0;width:1px;z-index:20;
+  background:repeating-linear-gradient(
+    to bottom,
+    var(--accent) 0px,var(--accent) 3px,
+    transparent 3px,transparent 4px);
+  pointer-events:none;
+  transform:translateX(-0.5px);
+}
+.gantt-months{display:flex;padding-left:178px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);}
+.gantt-month{
+  flex:1;font-size:0.55rem;color:var(--text-sec);
+  padding:3px 2px;text-align:center;
+  border-right:1px solid rgba(30,45,66,0.5);
+}
+.gantt-month:last-child{border-right:none;}
+.gantt-month-cur{color:#60a5fa;font-weight:700;}
+.gantt-month-pc{color:#D9BE2B;font-weight:700;}
+.gantt-month-kd{color:#ef4444;font-weight:700;}
+.gantt-row{
+  display:flex;align-items:center;height:48px;
+  border-bottom:1px solid rgba(30,45,66,0.5);
+}
+.gantt-row:nth-child(even){background:rgba(255,255,255,0.018);}
+.gantt-row:last-child{border-bottom:none;}
+.gantt-task{
+  width:178px;min-width:178px;font-size:0.65rem;color:#a8b4c8;
+  padding:0 10px;display:flex;align-items:center;gap:6px;
+  border-right:1px solid var(--border);height:100%;
+  white-space:nowrap;overflow:hidden;
+}
+.gt-code{font-size:0.55rem;color:#6d8aa9;flex-shrink:0;min-width:40px;font-variant-numeric:tabular-nums;}
+.gt-icon{width:13px;height:13px;flex-shrink:0;stroke:var(--text-sec);fill:none;
+         stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.gt-name{flex:1;overflow:hidden;text-overflow:ellipsis;}
+.gt-badge{
+  width:15px;height:15px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.gt-badge.done{background:var(--green);}
+.gt-badge.done svg{width:9px;height:9px;stroke:#000;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.gt-badge.active{background:var(--amber);font-size:0.55rem;font-weight:800;color:#000;}
+.gt-badge.planned{border:1.5px solid var(--border-hi);}
+.gantt-bars{flex:1;position:relative;height:100%;overflow:hidden;}
+.g-bar{position:absolute;top:50%;border-radius:4px;}
+.g-planned{height:7px;margin-top:-3.5px;background:var(--blue);opacity:0.35;}
+.g-actual{height:14px;margin-top:-7px;background:var(--blue);opacity:0.9;}
+.g-risk{height:14px;margin-top:-7px;background:transparent;border:2px dashed var(--red);border-radius:3px;}
+.g-bar-label{position:absolute;top:calc(50% + 8px);font-size:0.52rem;color:#a8b4c8;white-space:nowrap;pointer-events:none;padding-left:2px;}
+
+/* ════════════════════════════════
+   ROW GRIDS + PANELS
+   ════════════════════════════════ */
+.four-col{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;}
+.photo-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.panel{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+  display:flex;flex-direction:column;
+}
+.panel-title{
+  font-size:0.62rem;font-weight:700;color:var(--text-sec);
+  text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.panel-title svg{width:12px;height:12px;opacity:0.6;}
+.panel-link{
+  font-size:0.65rem;color:var(--blue-l);text-decoration:none;
+  display:flex;align-items:center;gap:4px;
+  margin-top:auto;border-top:1px solid var(--border);
+  padding-top:9px;padding-bottom:0;
+  font-weight:500;
+}
+.panel-link:hover{color:var(--text-pri);}
+
+/* current stage panel */
+.cs-stage-name{font-size:1.0rem;font-weight:700;color:var(--text-pri);}
+.cs-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;margin-top:6px;}
+.cs-lbl{font-size:0.65rem;color:var(--text-sec);}
+.cs-val{font-size:0.65rem;color:#a8b4c8;font-weight:600;text-align:right;}
+.cs-val.amber{color:var(--amber);}
+
+/* financial donut */
+.fin-wrap{position:relative;width:128px;height:128px;margin:0 auto 10px;}
+.fin-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.fin-label{font-size:0.55rem;color:var(--text-sec);margin-bottom:6px;display:block;}
+.fin-val{font-size:0.97rem;font-weight:700;color:var(--text-pri);}
+.fin-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.fin-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;}
+.fin-name{font-size:0.65rem;color:var(--text-sec);white-space:nowrap;flex:1;}
+.fin-amt{font-size:0.65rem;color:var(--text-pri);font-weight:600;
+         text-align:right;font-variant-numeric:tabular-nums;
+         width:110px;flex-shrink:0;}
+.fin-pct{font-size:0.6rem;color:#a9c4eb;text-align:right;
+         min-width:44px;font-variant-numeric:tabular-nums;}
+
+/* attention */
+.att-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:9px;}
+.att-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.att-dot.error{background:var(--red);box-shadow:0 0 4px rgba(239,68,68,0.5);}
+.att-dot.warning{background:var(--amber);}
+.att-text{font-size:0.68rem;color:var(--text-sec);line-height:1.45;flex:1;}
+.att-val{font-size:0.68rem;font-weight:700;color:var(--red);white-space:nowrap;}
+
+/* next actions */
+.act-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.act-check{
+  width:15px;height:15px;border-radius:50%;border:1.5px solid var(--border-hi);
+  flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+}
+.act-check.done{background:var(--green);border-color:var(--green);}
+.act-check.done svg{width:9px;height:9px;stroke:#000;stroke-width:2.5;}
+.act-text{font-size:0.68rem;color:var(--text-sec);flex:1;line-height:1.45;}
+.act-date{font-size:0.6rem;color:var(--text-sec);white-space:nowrap;font-variant-numeric:tabular-nums;}
+
+/* ════════════════════════════════
+   3-COL SECTION
+   ════════════════════════════════ */
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* unpaid summary */
+.us-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+.us-item .uv{font-size:0.85rem;font-weight:700;color:var(--text-pri);line-height:1.2;}
+.us-item .uv.red{color:var(--red);}
+.us-item .ul{
+  font-size:0.6rem;color:var(--text-sec);margin-top:4px;
+  text-transform:uppercase;letter-spacing:0.07em;
+}
+
+/* milestones */
+.ms-item{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.ms-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.ms-date{font-size:0.65rem;color:var(--text-sec);width:76px;font-variant-numeric:tabular-nums;}
+.ms-name{font-size:0.68rem;color:#a8b4c8;font-weight:600;flex:1;}
+.ms-days{font-size:0.62rem;color:var(--green);font-weight:700;white-space:nowrap;}
+
+/* site update */
+.site-img{
+  width:100%;background:#0a1628;border:1px solid var(--border);
+  border-radius:8px;margin-bottom:9px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-sec);font-size:0.65rem;overflow:hidden;
+  min-height:40px;
+}
+.site-img img{
+  width:100%;height:auto;border-radius:8px;display:block;
+}
+.site-text{font-size:0.7rem;color:#babec4;line-height:1.55;margin-bottom:6px;}
+.site-meta{font-size:0.62rem;color:var(--text-sec);}
+
+/* chips & badges */
+.seq-chip{
+  display:inline-block;font-size:0.65rem;padding:2px 6px;border-radius:4px;
+  font-weight:700;margin-right:5px;
+  background:rgba(59,130,246,0.15);color:var(--blue-l);
+}
+a.inv-link{color:var(--blue-l);text-decoration:none;border-bottom:1px dotted var(--blue-l);}
+a.inv-link:hover{opacity:0.75;}
+
+/* demo footer note */
+.demo-note {
+  position:fixed;bottom:6px;right:10px;
+  font-size:0.5rem;color:#2a3d56;pointer-events:none;
+  z-index:999;
+}
+</style>
+</head>
+<body>
+
+
+<main class="main">
+  <!-- ── Static header (demo / anonymised) ── -->
+  <div class="shell-header-demo">
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+      <div>
+        <div class="hdr-address">Residential Development Project</div>
+        <div class="hdr-meta">
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">Project</span>
+            <span class="hdr-meta-val">Demo</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">PM</span>
+            <span class="hdr-meta-val">Project Manager</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">Start Date</span>
+            <span class="hdr-meta-val accent">2026-01-25</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">PC Date</span>
+            <span class="hdr-meta-val accent">2026-11-25</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">Key Deadline</span>
+            <span class="hdr-meta-val">2027-03-17</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">BUN No</span>
+            <span class="hdr-meta-val">BUN-XXXXXX</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">EPA No</span>
+            <span class="hdr-meta-val">ENG-XXXXXX</span>
+          </div>
+          <div class="hdr-meta-item">
+            <span class="hdr-meta-label">BCO No</span>
+            <span class="hdr-meta-val">BCO-XXXXXX</span>
+          </div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div class="hdr-alert">
+          <div class="hdr-alert-icon" style="color:var(--accent);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <div class="hdr-alert-title">Scaffolding set up</div>
+            <div class="hdr-alert-sub">2026-06-18 (in 1 days)</div>
+          </div>
+        </div>
+        <div class="hdr-alert" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2);">
+          <div class="hdr-alert-icon" style="color:#f59e0b;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div>
+            <div class="hdr-alert-title" style="color:#f59e0b;">AMBER</div>
+            <div class="hdr-alert-sub">Attention Required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-toolbar">
+
+<div class="summary-bar">
+  <div class="summary-gst-note">All amounts incl. GST</div>
+  <div class="s-card" style="flex:none;width:265px;padding:0 16px;border-left:2px solid #60a5fa;">
+    <div class="s-body" style="width:100%;">
+      <div class="cp-row">
+        <span class="cp-lbl">Project Progress</span>
+        <span class="cp-pct" style="color:#60a5fa;">42%</span>
+      </div>
+      <div class="cp-track"><div class="cp-fill" style="width:42%;background:#60a5fa;"></div></div>
+      <div class="cp-row">
+        <span class="cp-lbl">Budget Committed</span>
+        <span class="cp-pct" style="color:#f97316;">22.7%</span>
+      </div>
+      <div class="cp-track" style="margin-bottom:0;"><div class="cp-fill" style="width:22.7%;background:#f97316;"></div></div>
+    </div>
+  </div>
+  <div class="s-card">
+    <div class="s-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M15 9.5a3 3 0 0 0-3-1.5 3 3 0 0 0 0 6 3 3 0 0 1 0 6 3 3 0 0 1-3-1.5"/></svg></div>
+    <div class="s-body">
+      <div class="cv blue">$2.0M</div>
+      <div class="cl">Forecast Final Cost</div>
+      <div class="cs"><span style="color:#babec4;">22.7%</span> committed</div>
+    </div>
+  </div>
+  <div class="s-card">
+    <div class="s-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
+    <div class="s-body">
+      <div class="cv green">$496K</div>
+      <div class="cl">Paid to Date</div>
+      <div class="cs"><span style="color:#babec4;">19.7%</span> of forecast</div>
+    </div>
+  </div>
+  <div class="s-card" style="border-left:2px solid #ef4444;">
+    <div class="s-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></div>
+    <div class="s-body">
+      <div class="cv red">$75K</div>
+      <div class="cl">Unpaid Amount</div>
+      <div class="cs"><span style="color:#babec4;">3.0%</span> of forecast</div>
+    </div>
+  </div>
+  <div class="s-card">
+    <div class="s-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 6l7-3 7 3"/><path d="M3 12l4 8H3zm18 0l-4 8h4z"/></svg></div>
+    <div class="s-body">
+      <div class="cv amber">▲$12K</div>
+      <div class="cl">Budget Variance</div>
+      <div class="cs"><span style="color:#babec4;">0.5%</span> over budget (Est−Final, incl. GST)</div>
+    </div>
+  </div>
+</div>
+  </div>
+  <div class="page-content">
+  <div class="dash-body">
+    <div class="left-col">
+<div class="widget" style="background:transparent;border-color:transparent;">
+  <div style="font-size:2.4rem;font-weight:700;color:var(--text-pri);
+              line-height:1;margin:4px 0 8px;">2026</div>
+  <div style="display:flex;align-items:center;gap:5px;margin-bottom:10px;
+              font-size:0.65rem;color:var(--text-sec);">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"
+         style="width:11px;height:11px;flex-shrink:0;">
+      <rect x="3" y="4" width="18" height="18" rx="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    As of <span style="color:#f97316;font-weight:600;margin-left:3px;">June 2026</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-year"></canvas>
+    <div class="chart-center">
+      <div class="cc-pct" style="color:#60a5fa">46.0%</div>
+      <div class="cc-sub">Elapsed</div>
+      <div style="font-size:0.55rem;color:#babec4;margin-top:2px;">365d total</div>
+    </div>
+  </div>
+  <div class="chart-legend">
+    <div class="leg-item">
+      <span class="leg-dot" style="background:#3b82f6"></span>
+      <div class="leg-val" style="color:#babec4;">168</div>
+      <div class="leg-lbl">Elapsed days</div>
+      <div style="font-size:0.58rem;color:#babec4;font-weight:600;margin-top:3px;">CW14 &nbsp;·&nbsp; W25</div>
+    </div>
+    <div class="leg-item">
+      <span class="leg-dot" style="background:#2a3040"></span>
+      <div class="leg-val" style="color:#7a8899;">197</div>
+      <div class="leg-lbl">Remaining days</div>
+      <div style="font-size:0.58rem;color:#babec4;margin-top:3px;">28 weeks remaining</div>
+    </div>
+  </div>
+</div>
+<div class="widget" style="background:transparent;border-color:transparent;">
+  <div class="widget-title" style="color:#babec4;display:flex;align-items:center;gap:7px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;opacity:0.6;">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      <circle cx="15" cy="16" r="3"/><polyline points="15 14.5 15 16 16 16"/>
+    </svg>
+    PROJECT PERIOD PROGRESS
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;margin:4px 0 8px;font-size:0.65rem;color:var(--text-sec);">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;flex-shrink:0;">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    As of <span style="color:#f97316;font-weight:600;margin-left:3px;">June 2026</span>
+    <span style="margin-left:5px;color:var(--text-sec);">&nbsp;·&nbsp; CW14</span>
+  </div>
+  <div class="chart-wrap"><canvas id="chart-proj"></canvas>
+    <div class="chart-center">
+      <div class="cc-pct">24.8%</div>
+      <div class="cc-sub">Elapsed</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin:8px 0 10px;">
+    <div style="font-size:0.52rem;font-weight:600;color:var(--text-sec);
+                text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Total Period</div>
+    <div style="font-size:0.78rem;font-weight:700;color:#60a5fa;margin-bottom:4px;">
+      2026-01-25 &rarr; 2027-03-17
+    </div>
+    <div style="font-size:0.72rem;font-weight:700;color:#7a8899;">
+      363 Days &nbsp;·&nbsp; 51.9 Weeks
+    </div>
+  </div>
+  <div class="chart-legend">
+    <div class="leg-item">
+      <span class="leg-dot" style="background:#f97316"></span>
+      <div class="leg-val" style="color:#babec4;font-size:0.65rem;">90d &middot; 12.9w</div><div class="leg-lbl">Elapsed days</div>
+    </div>
+    <div class="leg-item">
+      <span class="leg-dot" style="background:#2a3040"></span>
+      <div class="leg-val" style="color:#7a8899;font-size:0.65rem;">273d &middot; 39.0w</div><div class="leg-lbl">Remaining days</div>
+    </div>
+  </div>
+</div>
+<div class="widget" style="background:transparent;border-color:transparent;">
+  <div class="widget-title" style="margin-bottom:10px;color:var(--text-pri);display:flex;align-items:center;gap:7px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;opacity:0.6;">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span style="color:#babec4;">FACILITY STATUS</span>
+  </div>
+  <div class="fin-wrap">
+    <canvas id="chart-fin"></canvas>
+    <div class="fin-center">
+      <div class="fin-label">Facility</div>
+      <div class="fin-val">$2.0M</div>
+      <div style="font-size:0.72rem;font-weight:700;color:#ef4444;margin-top:8px;">76.8%</div>
+    </div>
+  </div>
+  <div style="font-size:0.58rem;font-weight:500;color:var(--amber);
+              display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px;">
+    All amounts incl. GST
+  </div>
+  <div class="fin-row"><span style="flex:1;display:flex;align-items:center;"><span class="fin-dot" style="background:#10b981"></span><span class="fin-name">Paid to Date</span></span>
+    <span class="fin-amt" style="color:#60a5fa">$496K</span>
+    <span class="fin-pct">19.7%</span></div>
+  <div class="fin-row"><span style="flex:1;display:flex;align-items:center;"><span class="fin-dot" style="background:#ef4444"></span><span class="fin-name">Unpaid</span></span>
+    <span class="fin-amt" style="color:#f59e0b">$75K</span>
+    <span class="fin-pct">3.0%</span></div>
+  <div class="fin-row"><span style="flex:1;display:flex;align-items:center;"><span class="fin-dot" style="background:#f59e0b"></span><span class="fin-name">Variance</span></span>
+    <span class="fin-amt" style="color:#ef4444;">▲$12K</span>
+    <span class="fin-pct">0.5%</span></div>
+  <div class="fin-row"><span style="flex:1;display:flex;align-items:center;"><span class="fin-dot" style="background:#3b82f6"></span><span class="fin-name">Remaining</span></span>
+    <span class="fin-amt">$1.94M</span>
+    <span class="fin-pct">76.8%</span></div>
+
+  <a href="#" class="panel-link">&rarr;</a>
+</div></div>
+    <div class="right-col">
+
+<div class="gantt-card">
+  <div class="gantt-top">
+    <span class="gantt-top-title" style="display:flex;align-items:center;gap:8px;color:#babec4;">
+      PROJECT PROGRAMME
+    </span>
+    <div class="gantt-leg">
+      <div class="gantt-leg-item"><span class="gl-planned"></span>Planned</div>
+      <div class="gantt-leg-item"><span class="gl-actual"></span>Actual</div>
+      <div class="gantt-leg-item"><span class="gl-risk"></span>At Risk / Delayed</div>
+    </div>
+  </div>
+
+  <div class="gantt-today-header">
+    <div class="gantt-today-spacer"></div>
+    <div class="gantt-today-track">
+      <div class="g-today-lbl" id="g-today-lbl" style="left:26.8%">W25 · CW14<br>2026-06-17 · Wed</div>
+    </div>
+  </div>
+  <div class="gantt-months"><div class="gantt-month" style="flex:31">Mar 2026</div><div class="gantt-month" style="flex:30">Apr 2026</div><div class="gantt-month" style="flex:31">May 2026</div><div class="gantt-month gantt-month-cur" style="flex:30">Jun 2026</div><div class="gantt-month" style="flex:31">Jul 2026</div><div class="gantt-month" style="flex:31">Aug 2026</div><div class="gantt-month" style="flex:30">Sep 2026</div><div class="gantt-month gantt-month-pc" style="flex:31">Oct 2026</div><div class="gantt-month" style="flex:30">Nov 2026</div><div class="gantt-month" style="flex:31">Dec 2026</div><div class="gantt-month" style="flex:31">Jan 2027</div><div class="gantt-month" style="flex:28">Feb 2027</div><div class="gantt-month gantt-month-kd" style="flex:31">Mar 2027</div></div>
+
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code" style="color:#FFE033;font-weight:700;">P00.00</span>
+    <span class="gt-name" style="color:var(--red);font-weight:700;">Pre-construction</span>
+    <span class="gt-badge active">!</span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:0.0%;width:27.6%;background:var(--red);opacity:0.85;"></div><div class="g-bar-label" style="left:0.0%">Pre-Construction / Enabling Works &nbsp;·&nbsp; 2026-01-30 &rarr; 2026-06-18 &nbsp;·&nbsp; <span style="color:#E8D04A;">139d &middot; 19.9w</span></div><div class="g-bar g-actual" style="left:0.0%;width:27.3%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P10.00</span>
+    <span class="gt-name" style="color:#546a82;">Approvals &amp; Notifications</span>
+    <span class="gt-badge done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:0.0%;width:0.0%;"></div><div class="g-bar-label" style="left:0.0%">Approvals &amp; Notifications &nbsp;·&nbsp; 2024-09-02 &rarr; 2026-02-22 &nbsp;·&nbsp; <span style="color:#ffffff;">538d &middot; 76.9w</span></div><div class="g-bar g-actual" style="left:0.0%;width:0.0%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P20.00</span>
+    <span class="gt-name" style="color:#546a82;">Site Establishment</span>
+    <span class="gt-badge done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:0.0%;width:4.8%;"></div><div class="g-bar-label" style="left:0.0%">Site Establishment &nbsp;·&nbsp; 2026-02-24 &rarr; 2026-03-20 &nbsp;·&nbsp; <span style="color:#ffffff;">24d &middot; 3.4w</span></div><div class="g-bar g-actual" style="left:0.0%;width:4.8%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P30.00</span>
+    <span class="gt-name" style="color:#546a82;">Demolition &amp; Clear Site</span>
+    <span class="gt-badge done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:0.3%;width:4.3%;"></div><div class="g-bar-label" style="left:0.3%">Demolition &amp; Clear Site &nbsp;·&nbsp; 2026-03-02 &rarr; 2026-03-19 &nbsp;·&nbsp; <span style="color:#ffffff;">17d &middot; 2.4w</span></div><div class="g-bar g-actual" style="left:0.3%;width:4.3%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P40.00</span>
+    <span class="gt-name" style="color:#546a82;">Earthworks &amp; RTW</span>
+    <span class="gt-badge done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:5.8%;width:11.9%;"></div><div class="g-bar-label" style="left:5.8%">Earthworks &amp; RTW &nbsp;·&nbsp; 2026-03-24 &rarr; 2026-05-10 &nbsp;·&nbsp; <span style="color:#ffffff;">47d &middot; 6.7w</span></div><div class="g-bar g-actual" style="left:5.8%;width:11.9%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code" style="color:#FFE033;font-weight:700;">P45.00</span>
+    <span class="gt-name" style="color:var(--red);font-weight:700;">Civil Services</span>
+    <span class="gt-badge active">!</span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:10.4%;width:23.8%;background:var(--red);opacity:0.85;"></div><div class="g-bar-label" style="left:10.4%">Services (Civil / Underground) &nbsp;·&nbsp; 2026-04-11 &rarr; 2026-07-14 &nbsp;·&nbsp; <span style="color:#E8D04A;">94d &middot; 13.4w</span></div><div class="g-bar g-actual" style="left:10.4%;width:17.0%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code" style="color:#FFE033;font-weight:700;">P50.00</span>
+    <span class="gt-name" style="color:var(--red);font-weight:700;">Substructure</span>
+    <span class="gt-badge active">!</span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:18.0%;width:9.9%;background:var(--red);opacity:0.85;"></div><div class="g-bar-label" style="left:18.0%">Substructure (Foundations) &nbsp;·&nbsp; 2026-05-11 &rarr; 2026-06-19 &nbsp;·&nbsp; <span style="color:#E8D04A;">39d &middot; 5.6w</span></div><div class="g-bar g-actual" style="left:18.0%;width:9.4%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P55.00</span>
+    <span class="gt-name">Superstructure</span>
+    <span class="gt-badge active">!</span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:27.6%;width:7.3%;"></div><div class="g-bar-label" style="left:27.6%">Superstructure &nbsp;·&nbsp; 2026-06-18 &rarr; 2026-07-17 &nbsp;·&nbsp; <span style="color:#ffffff;">29d &middot; 4.1w</span></div><div class="g-bar g-actual" style="left:27.6%;width:0%"></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P60.00</span>
+    <span class="gt-name">Enclosure</span>
+    <span class="gt-badge planned"></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:35.2%;width:16.5%;"></div><div class="g-bar-label" style="left:35.2%">Enclosure (Roof / Cladding) &nbsp;·&nbsp; 2026-07-18 &rarr; 2026-09-21 &nbsp;·&nbsp; <span style="color:#ffffff;">65d &middot; 9.3w</span></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P70.00</span>
+    <span class="gt-name">Services &amp; Interiors</span>
+    <span class="gt-badge planned"></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:46.3%;width:22.0%;"></div><div class="g-bar-label" style="left:46.3%">Services &amp; Interiors &nbsp;·&nbsp; 2026-08-31 &rarr; 2026-11-26 &nbsp;·&nbsp; <span style="color:#ffffff;">87d &middot; 12.4w</span></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P80.00</span>
+    <span class="gt-name">External Works</span>
+    <span class="gt-badge planned"></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:50.6%;width:3.0%;"></div><div class="g-bar-label" style="left:50.6%">External Works &nbsp;·&nbsp; 2026-09-17 &rarr; 2026-09-29 &nbsp;·&nbsp; <span style="color:#ffffff;">12d &middot; 1.7w</span></div></div>
+</div>
+<div class="gantt-row">
+  <div class="gantt-task">
+    <span class="gt-code">P90.00</span>
+    <span class="gt-name">Inspections / CCC</span>
+    <span class="gt-badge planned"></span>
+  </div>
+  <div class="gantt-bars"><div class="g-bar g-planned" style="left:53.7%;width:4.8%;"></div><div class="g-bar-label" style="left:53.7%">Inspections, CCC &amp; Close-out &nbsp;·&nbsp; 2026-09-29 &rarr; 2026-10-18 &nbsp;·&nbsp; <span style="color:#ffffff;">19d &middot; 2.7w</span></div></div>
+</div>
+  <div class="gantt-today-overlay" id="gantt-today-overlay"></div>
+</div>
+<script>
+(function(){
+  var gs=new Date(2026,2,1);
+  var ge=new Date(2027,2,31);
+  var ps=new Date(2026,0,25);
+  var pe=new Date(2027,2,17);
+  var n=new Date(); var t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var mid=new Date(n.getFullYear(),n.getMonth(),15);
+  var pct=Math.max(0,Math.min(100,(mid-gs)/(ge-gs)*100)).toFixed(1);
+  var lbl=document.getElementById('g-today-lbl');
+  if(lbl){
+    lbl.style.left=pct+'%';
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var ds=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    var d2=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));
+    var dow=d2.getUTCDay()||7; d2.setUTCDate(d2.getUTCDate()+4-dow);
+    var yr1=new Date(Date.UTC(d2.getUTCFullYear(),0,1));
+    var wNum=Math.ceil(((d2-yr1)/864e5+1)/7);
+    function isoW(dt){var x=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));var dw=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-dw);var y1=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y1)/864e5+1)/7);}
+    function weeksIn(y){return isoW(new Date(y,11,28));}
+    var demoY=2026, demoW=12;
+    var tY=t.getFullYear(), tW=wNum, off;
+    if(tY===demoY){off=tW-demoW;}
+    else{off=weeksIn(demoY)-demoW; for(var yy=demoY+1;yy<tY;yy++){off+=weeksIn(yy);} off+=tW;}
+    var cwNum=Math.max(1,off+1);
+    lbl.innerHTML='W'+wNum+' · CW'+String(cwNum).padStart(2,'0')+'<br>'+ds+' · '+days[t.getDay()];
+  }
+  var overlay=document.getElementById('gantt-today-overlay');
+  if(overlay){overlay.style.left='calc(178px + (100% - 178px) * '+pct+' / 100)';}
+  var pva=document.getElementById('gantt-pva');
+  if(pva){
+    var tot=269; var totW=Math.floor(tot/7);
+    var pcd=new Date(2026,9,17);
+    var toPc=Math.round((pcd-t)/864e5); var toPcW=Math.floor(toPc/7);
+    var rem=Math.round((pe-t)/864e5); var remW=Math.floor(rem/7);
+    pva.innerHTML='PC Programme: '+totW+'w / '+tot+'d &nbsp;&middot;&nbsp; <span style="color:#D9BE2B;">To PC: '+toPcW+'w / '+toPc+'d</span> &nbsp;&middot;&nbsp; To Key Deadline: '+remW+'w / '+rem+'d';
+  }
+  var mCells=document.querySelectorAll('.gantt-month');
+  mCells.forEach(function(m){m.classList.remove('gantt-month-cur');});
+  var mIdx=(t.getFullYear()-gs.getFullYear())*12+t.getMonth()-gs.getMonth();
+  if(mIdx>=0&&mIdx<mCells.length){mCells[mIdx].classList.add('gantt-month-cur');}
+})();
+</script>
+      <div class="photo-row">
+<div class="panel">
+  <div class="panel-title">Site Photo</div>
+  <div class="panel-title" style="color:var(--red);text-transform:none;letter-spacing:0;margin-top:2px;"><span style="display:flex;justify-content:space-between;align-items:center;width:100%;"><span><span style="color:#60a5fa;">CW14</span> · W25 | Tue | 2026-06-16</span><span style="font-size:1.15em;">☀️</span></span></div>
+  <div class="site-img"><img src="assets/site_photo.png" alt="Site Photo"></div>
+  <div class="site-text">Foundation: Slab Concrete Done</div>
+  <div class="site-meta">Photo by PM</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <a href="#" class="panel-link" style="color:white;">&rarr;</a>
+  </div>
+</div>
+<div class="panel">
+  <div class="panel-title">Current Stage Summary</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+    <svg style="width:16px;height:16px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6V4"/><path d="M8 6V3"/><path d="M16 6V3"/></svg>
+    <span class="cs-stage-name">Substructure</span>
+  </div>
+  <div class="cp-row">
+    <span class="cp-lbl">Overall Project Progress</span>
+    <span class="cp-pct" style="color:#60a5fa;">42%</span>
+  </div>
+  <div class="cp-track"><div class="cp-fill" style="width:42%;background:#60a5fa;"></div></div>
+  <div class="cp-row">
+    <span class="cp-lbl">Foundation Progress</span>
+    <span class="cp-pct" style="color:#f97316;">95%</span>
+  </div>
+  <div class="cp-track" style="margin-bottom:12px;"><div class="cp-fill" style="width:95%;background:#f97316;"></div></div>
+  <div class="cs-row"><span class="cs-lbl">Planned Period</span><span class="cs-val">2026-05-11 → 2026-06-19</span></div>
+  <div class="cs-row"><span class="cs-lbl">Actual Period</span><span class="cs-val amber">In Progress</span></div>
+  <div class="cs-row"><span class="cs-lbl">Planned Duration</span><span class="cs-val">39 days</span></div>
+  <div class="cs-row"><span class="cs-lbl">Elapsed</span><span class="cs-val">37 days</span></div>
+  <div class="cs-row"><span class="cs-lbl">Remaining</span><span class="cs-val" style="color:var(--red);">2 days</span></div>
+  <a href="#" class="panel-link">&rarr;</a>
+</div>
+<div class="panel">
+  <div class="panel-title" style="color:#ef4444;"><svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Attention Required</div>
+
+<div class="att-item">
+  <span class="att-dot ok"></span>
+  <span class="att-text">Contractor A — due in 2 days <span style="color:#94a3b8;">(2026-06-19)</span></span>
+  <span class="att-val">$46K</span>
+</div>
+<div class="att-item">
+  <span class="att-dot ok"></span>
+  <span class="att-text">Supplier A — due in 3 days <span style="color:#94a3b8;">(2026-06-20)</span></span>
+  <span class="att-val">$764</span>
+</div>
+  <a href="#" class="panel-link">&rarr;</a>
+</div></div>
+      <div class="two-col">
+<div class="panel">
+  <div class="panel-title">ACTION LIST</div>
+  <div class="act-item">
+  <span class="act-text"><span style="color:var(--red);font-weight:700;">1.</span> Schedule supplier review meetings (finishes, fixtures)</span>
+</div>
+
+  <a href="#" class="panel-link">&rarr;</a>
+</div>
+<div class="panel">
+  <div class="panel-title" style="color:#95c9ef;">Upcoming Milestones</div>
+<div class="ms-item">
+  <span class="ms-dot"></span>
+  <span class="ms-date" style="width:auto;"><span style="color:#60a5fa;font-weight:700;">CW17</span> · <span style="color:#64748b;font-weight:700;">W28</span>&nbsp;&nbsp;&nbsp;2026-07-11 Sat</span>
+  <span class="ms-name">Inspection (vehicle crossing)</span>
+  <span class="ms-days">in 24 days</span>
+</div>
+<div class="ms-item">
+  <span class="ms-dot"></span>
+  <span class="ms-date" style="width:auto;"><span style="color:#60a5fa;font-weight:700;">CW18</span> · <span style="color:#64748b;font-weight:700;">W29</span>&nbsp;&nbsp;&nbsp;2026-07-16 Thu</span>
+  <span class="ms-name">Survey milestone</span>
+  <span class="ms-days">in 29 days</span>
+</div>
+
+  <a href="#" class="panel-link">&rarr;</a>
+</div></div>
+    </div>
+  </div>
+  </div><!-- /.page-content -->
+</main>
+
+<div class="demo-note">Demo dashboard — anonymised project data</div>
+
+<script>
+const ORANGE='#f97316', DARK='#2a3040', GREEN='#10b981', RED='#ef4444', AMBER='#f59e0b', BLUE='#3b82f6';
+
+function donut(id, e, r, cutout, color) {
+  new Chart(document.getElementById(id), {
+    type:'doughnut',
+    data:{datasets:[{data:[e,r],backgroundColor:[color||ORANGE,DARK],borderWidth:0,borderRadius:2}]},
+    options:{cutout:cutout||'72%',plugins:{legend:{display:false},tooltip:{enabled:false}},
+             animation:{duration:800,easing:'easeInOutQuart'}}
+  });
+}
+donut('chart-year', 168, 197, '72%', BLUE);
+donut('chart-proj', 90, 273);
+
+new Chart(document.getElementById('chart-fin'), {
+  type:'doughnut',
+  data:{datasets:[{
+    data:[497000,75000,12000,1936000],
+    backgroundColor:[GREEN,RED,AMBER,BLUE],
+    borderWidth:0,borderRadius:2
+  }]},
+  options:{cutout:'68%',plugins:{legend:{display:false},tooltip:{enabled:false}},
+           animation:{duration:800}}
+});
+</script>
+</body>
+</html>

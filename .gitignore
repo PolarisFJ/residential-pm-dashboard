@@ -1,0 +1,18 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.suo
+*.user
+
+# Local only
+*.local
+*.env
+secrets/
+private/
+
+# Python
+__pycache__/
+*.pyc
